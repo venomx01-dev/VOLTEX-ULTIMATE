@@ -178,7 +178,7 @@ class VoltexApp:
         header = tk.Frame(self.root, bg=c["bg"])
         header.pack(fill="x", padx=18, pady=(12, 4))
         tk.Label(header, text="VOLTEX", font=("Arial", 32, "bold"), bg=c["bg"], fg=c["accent"]).pack(side="left")
-        tk.Label(header, text="ULTIMATE SCIENTIFIC CALCULATOR  ·  V2.0", font=("Arial", 11, "bold"), bg=c["bg"], fg=c["fg"]).pack(side="left", padx=14, pady=(12, 0))
+        tk.Label(header, text="ULTIMATE SCIENTIFIC CALCULATOR  ·  V2.1", font=("Arial", 11, "bold"), bg=c["bg"], fg=c["fg"]).pack(side="left", padx=14, pady=(12, 0))
 
         self.theme_var = tk.StringVar(value=self.theme_name)
         theme_box = ttk.Combobox(header, textvariable=self.theme_var, values=list(THEMES), state="readonly", width=15)
