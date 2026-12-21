@@ -1,4 +1,4 @@
-"""VOLTEX ULTIMATE Scientific Calculator V2.0
+"""VOLTEX ULTIMATE Scientific Calculator V2.1
 
 A separate V2 implementation. The original V1 file is intentionally untouched.
 Python 3.9+; Tkinter is included with most desktop Python installations.
