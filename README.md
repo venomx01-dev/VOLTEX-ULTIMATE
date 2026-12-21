@@ -36,6 +36,26 @@
 
 ![VOLTEX V2.3 Screenshot](voltex-v2.3.png)
 
+
+## Original calculator file
+
+The repository also includes `voltex_calculator.py`, the original VOLTEX calculator program. It is a standalone Tkinter scientific calculator featuring:
+
+- Basic arithmetic and scientific operations
+- DEG / RAD angle switching
+- Safe expression evaluation using Python's AST
+- Constants such as `pi` and `e`
+- Calculation history during the current session
+- Copy result and keyboard shortcuts
+
+To run this original file instead of the latest V2.3 release:
+
+```bash
+python3 voltex_calculator.py
+```
+
+The original file and the versioned V2.x files are kept separately. Running one file does not replace or modify another.
+
 ## Requirements
 
 - Python 3.9 or newer
