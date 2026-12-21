@@ -32,11 +32,9 @@
 - Multiple interface themes
 - Keyboard shortcuts
 
-## Screenshot
+## 📸 VOLTEX Calculator Preview
 
-<p align="center">
-  <img src="voltex-v2.3.png" alt="VOLTEX ULTIMATE V2.3 Calculator Screenshot" width="700">
-</p>
+![VOLTEX V2.3 Screenshot](voltex-v2.3.png)
 
 ## Requirements
 
