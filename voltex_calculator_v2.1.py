@@ -15,7 +15,7 @@ from pathlib import Path
 from datetime import datetime
 
 APP_NAME = "VOLTEX ULTIMATE"
-VERSION = "2.0"
+VERSION = "2.1"
 DATA_DIR = Path.home() / ".voltex_ultimate"
 HISTORY_FILE = DATA_DIR / "history.json"
 MAX_EXPR_LENGTH = 300
@@ -432,25 +432,50 @@ class GraphEvaluator:
     """Restricted scalar evaluator for graph expressions, with x as the only variable."""
     def __init__(self, angle_mode): self.safe = SafeEvaluator(angle_mode)
     def evaluate(self, expression, x):
-        tree = ast.parse(expression, mode="eval")
+        expression = expression.strip()
+        if not expression or len(expression) > MAX_EXPR_LENGTH:
+            raise ValueError("Graph expression must be 1-300 characters")
+        try:
+            tree = ast.parse(expression, mode="eval")
+        except (SyntaxError, ValueError) as exc:
+            raise ValueError("Invalid graph expression syntax") from exc
+        if len(list(ast.walk(tree))) > MAX_AST_NODES:
+            raise ValueError("Graph expression too complex")
+        x = checked(x)
+
         def walk(node):
-            if isinstance(node, ast.Name) and node.id == "x": return x
-            if isinstance(node, ast.Expression): return walk(node.body)
-            if isinstance(node, ast.Constant) and type(node.value) in (int, float): return checked(node.value)
-            if isinstance(node, ast.Name): return self.safe._node(node)
+            if isinstance(node, ast.Expression):
+                return walk(node.body)
+            if isinstance(node, ast.Name) and node.id == "x":
+                return x
+            if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+                return checked(node.value)
+            if isinstance(node, ast.Name):
+                return self.safe._node(node)
             if isinstance(node, ast.BinOp) and type(node.op) in BIN_OPS:
                 a, b = walk(node.left), walk(node.right)
-                if isinstance(node.op, ast.Pow) and (abs(b) > 20 or abs(a) > 1e6): raise ValueError("Graph power limit")
+                if isinstance(node.op, ast.Pow) and (abs(b) > 20 or abs(a) > 1e6):
+                    raise ValueError("Graph power limit")
                 return checked(BIN_OPS[type(node.op)](a, b))
-            if isinstance(node, ast.UnaryOp) and type(node.op) in UNARY_OPS: return checked(UNARY_OPS[type(node.op)](walk(node.operand)))
-            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and not node.keywords and len(node.args) <= 2:
-                # Evaluate arguments recursively, then dispatch through the same allow-list.
-                args = [walk(a) for a in node.args]; name = node.func.id
-                if name == "log" and len(args) == 2: return checked(math.log(args[0], args[1]))
-                if len(args) != 1: raise ValueError("Function arity")
-                proxy = ast.Expression(body=ast.Call(func=ast.Name(id=name, ctx=ast.Load()), args=[ast.Constant(value=args[0])], keywords=[]))
+            if isinstance(node, ast.UnaryOp) and type(node.op) in UNARY_OPS:
+                return checked(UNARY_OPS[type(node.op)](walk(node.operand)))
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+                if node.keywords or len(node.args) not in (1, 2):
+                    raise ValueError("Invalid graph function arguments")
+                args = [walk(arg) for arg in node.args]
+                name = node.func.id
+                if name == "log" and len(args) == 2:
+                    return checked(math.log(args[0], args[1]))
+                if len(args) != 1:
+                    raise ValueError("Function arity")
+                proxy = ast.Expression(body=ast.Call(
+                    func=ast.Name(id=name, ctx=ast.Load()),
+                    args=[ast.Constant(value=args[0])],
+                    keywords=[]
+                ))
                 return self.safe._node(proxy)
-            raise ValueError("Unsupported graph expression")
+            raise ValueError("Unsupported graph expression element")
+
         return checked(walk(tree))
 
 
