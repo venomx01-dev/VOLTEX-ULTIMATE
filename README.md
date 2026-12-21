@@ -1,35 +1,47 @@
 # VOLTEX ULTIMATE
 
-A Python-based scientific calculator with a Tkinter graphical interface.
+<p align="center">
+  <strong>Python Scientific Calculator</strong><br>
+  A Tkinter-based calculator with scientific functions, live preview, graphing, and calculation history.
+</p>
 
-## Current version
+<p align="center">
+  <img src="https://img.shields.io/badge/Version-2.3-00bfa6" alt="Version 2.3">
+  <img src="https://img.shields.io/badge/Python-3.9%2B-blue" alt="Python 3.9+">
+  <img src="https://img.shields.io/badge/License-MIT-green" alt="MIT License">
+</p>
 
-**V2.3**
+## Latest release
+
+**V2.3** is the latest version.
 
 ## Features
 
 - Basic arithmetic and scientific calculations
-- Safe mathematical expression evaluation
-- Degree (DEG) and Radian (RAD) modes
-- Scientific functions
+- Safe mathematical expression evaluator
+- DEG and RAD angle modes
+- Scientific functions, constants, factorial, combinations, and permutations
 - Memory functions
-- Calculation history saved locally
 - Live calculation preview
-- Graph plotting with live preview
+- Function graph plotter with live preview
 - Unit converter
+- Calculation history saved locally
 - History search
-- Export calculation history to CSV
+- Export history to CSV
 - Adjustable decimal precision
+- Multiple interface themes
 - Keyboard shortcuts
-- Multiple themes
+
+## Screenshot
+
+*Application screenshot coming soon.*
 
 ## Requirements
 
-- Python 3
-- Tkinter (usually included with Python; on some Linux distributions install the Tk package separately)
-- Matplotlib for graph plotting, if it is not already installed
+- Python 3.9 or newer
+- Tkinter (usually included with desktop Python; on Kali/Debian, install it with `sudo apt install python3-tk`)
 
-## Run on Linux
+## Run on Kali Linux / Debian / Ubuntu
 
 Clone the repository:
 
@@ -38,23 +50,17 @@ git clone https://github.com/venomx01-dev/VOLTEX-ULTIMATE.git
 cd VOLTEX-ULTIMATE
 ```
 
-Run V2.3:
+Run the latest version:
 
 ```bash
 python3 voltex_calculator_v2.3.py
 ```
 
-If Tkinter is missing on Kali/Debian-based systems:
+If Tkinter is missing:
 
 ```bash
 sudo apt update
 sudo apt install python3-tk
-```
-
-For graph plotting, install Matplotlib if needed:
-
-```bash
-python3 -m pip install matplotlib
 ```
 
 ## Keyboard shortcuts
@@ -62,34 +68,31 @@ python3 -m pip install matplotlib
 | Shortcut | Action |
 |---|---|
 | Enter | Calculate |
-| Esc | Clear / close current input state |
+| Esc | Clear input |
 | Ctrl + L | Clear input |
-| Ctrl + C | Copy result (when supported by the app) |
-| Ctrl + H | Open history |
-| Ctrl + E | Export history |
+| Ctrl + C | Copy current display |
+| Ctrl + H | Open calculation history |
+| Ctrl + E | Export history to CSV |
 
-## Project structure
+## Project files
 
 ```text
 VOLTEX-ULTIMATE/
 ├── README.md
+├── LICENSE
 ├── voltex_calculator.py
-├── voltex_calculator_v2.py
+├── voltex_calculator_v2.0.py
 ├── voltex_calculator_v2.1.py
 ├── voltex_calculator_v2.2.py
 └── voltex_calculator_v2.3.py
 ```
 
-Earlier versions are kept in the repository so the project history remains available. V2.3 is the current version.
+Each version is kept as a separate Python file. **V2.3 is the current version.**
 
-## Roadmap
+## License
 
-Planned improvements may include UI refinements, additional scientific functions, stronger validation, and expanded documentation.
+This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for details.
 
 ## Author
 
 GitHub: [@venomx01-dev](https://github.com/venomx01-dev)
-
-## License
-
-No license has been specified yet. Please contact the repository owner before reusing or redistributing this project.
