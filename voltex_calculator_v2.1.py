@@ -1,4 +1,4 @@
-"""VOLTEX ULTIMATE Scientific Calculator V2.1
+"""VOLTEX ULTIMATE Scientific Calculator V2.2
 
 A separate V2 implementation. The original V1 file is intentionally untouched.
 Python 3.9+; Tkinter is included with most desktop Python installations.
@@ -15,7 +15,7 @@ from pathlib import Path
 from datetime import datetime
 
 APP_NAME = "VOLTEX ULTIMATE"
-VERSION = "2.1"
+VERSION = "2.2"
 DATA_DIR = Path.home() / ".voltex_ultimate"
 HISTORY_FILE = DATA_DIR / "history.json"
 MAX_EXPR_LENGTH = 300
@@ -148,7 +148,9 @@ class VoltexApp:
         self.expression = tk.StringVar()
         self.status = tk.StringVar(value="VOLTEX | SYSTEM READY")
         self.memory_label = tk.StringVar(value="M: 0")
+        self.live_preview = tk.StringVar(value="LIVE PREVIEW  |  Enter an expression")
         self._build_ui()
+        self.expression.trace_add("write", self.update_live_preview)
         self._refresh_history()
         self.root.bind("<Return>", lambda _e: self.solve())
         self.root.bind("<KP_Enter>", lambda _e: self.solve())
@@ -178,7 +180,7 @@ class VoltexApp:
         header = tk.Frame(self.root, bg=c["bg"])
         header.pack(fill="x", padx=18, pady=(12, 4))
         tk.Label(header, text="VOLTEX", font=("Arial", 32, "bold"), bg=c["bg"], fg=c["accent"]).pack(side="left")
-        tk.Label(header, text="ULTIMATE SCIENTIFIC CALCULATOR  ·  V2.1", font=("Arial", 11, "bold"), bg=c["bg"], fg=c["fg"]).pack(side="left", padx=14, pady=(12, 0))
+        tk.Label(header, text="ULTIMATE SCIENTIFIC CALCULATOR  ·  V2.2", font=("Arial", 11, "bold"), bg=c["bg"], fg=c["fg"]).pack(side="left", padx=14, pady=(12, 0))
 
         self.theme_var = tk.StringVar(value=self.theme_name)
         theme_box = ttk.Combobox(header, textvariable=self.theme_var, values=list(THEMES), state="readonly", width=15)
@@ -197,6 +199,8 @@ class VoltexApp:
 
         self.display = tk.Entry(self.root, textvariable=self.expression, font=("Arial", 29), bg=c["panel"], fg=c["fg"], insertbackground=c["accent"], relief="flat", justify="right", bd=12)
         self.display.pack(fill="x", padx=18, pady=10, ipady=12)
+        tk.Label(self.root, textvariable=self.live_preview, bg=c["panel"], fg=c["accent"],
+                 font=("Arial", 12, "bold"), anchor="e", padx=14, pady=7).pack(fill="x", padx=18, pady=(0, 6))
         tk.Label(self.root, textvariable=self.status, bg=c["bg"], fg=c["accent"], anchor="w").pack(fill="x", padx=20)
         tk.Label(self.root, textvariable=self.memory_label, bg=c["bg"], fg=c["muted"], anchor="e").pack(fill="x", padx=20)
 
@@ -288,6 +292,20 @@ class VoltexApp:
 
     def insert(self, value):
         self.display.insert(tk.INSERT, value); self.display.focus_set()
+
+    def update_live_preview(self, *_):
+        source = self.expression.get().strip()
+        if not source:
+            self.live_preview.set("LIVE PREVIEW  |  Enter an expression")
+            return
+        try:
+            result = self.evaluator.evaluate(source)
+            if isinstance(result, float) and result.is_integer():
+                result = int(result)
+            self.live_preview.set(f"LIVE PREVIEW  |  {result}")
+        except (ValueError, TypeError, ZeroDivisionError, OverflowError):
+            # Incomplete expressions are normal while the user is typing.
+            self.live_preview.set("LIVE PREVIEW  |  …")
 
     def clear(self): self.expression.set(""); self.status.set("VOLTEX | CLEARED")
     def backspace(self):
@@ -396,7 +414,9 @@ class VoltexApp:
         for label, var, width in [("f(x) =", expr, 22), ("X min", xmin, 7), ("X max", xmax, 7)]:
             tk.Label(controls, text=label, bg=c["bg"], fg=c["fg"]).pack(side="left"); tk.Entry(controls, textvariable=var, width=width).pack(side="left", padx=4)
         canvas = tk.Canvas(win, bg=c["panel"], highlightthickness=0); canvas.pack(fill="both", expand=True, padx=10, pady=(0, 10))
-        def plot():
+        redraw_job = {"id": None}
+
+        def plot(show_errors=False):
             canvas.delete("all")
             try:
                 lo, hi = float(xmin.get()), float(xmax.get())
@@ -423,9 +443,23 @@ class VoltexApp:
                         canvas.create_line(previous[0], previous[1], point[0], point[1], fill=c["accent"], width=2)
                     previous = point
                 canvas.create_text(10, 10, anchor="nw", fill=c["fg"], text=f"y = {expression}    x ∈ [{lo:g}, {hi:g}]")
-            except Exception: messagebox.showerror("Graph error", "Invalid function or X range. Use x and supported functions.", parent=win)
-        tk.Button(controls, text="PLOT", command=plot, bg=c["button"], fg=c["accent"], relief="flat").pack(side="left", padx=8)
-        win.after(150, plot)
+            except Exception:
+                if show_errors:
+                    messagebox.showerror("Graph error", "Invalid function or X range. Use x and supported functions.", parent=win)
+
+        def schedule_live_plot(*_):
+            if redraw_job["id"] is not None:
+                try:
+                    win.after_cancel(redraw_job["id"])
+                except tk.TclError:
+                    pass
+            redraw_job["id"] = win.after(250, lambda: plot(False))
+
+        for variable in (expr, xmin, xmax):
+            variable.trace_add("write", schedule_live_plot)
+
+        tk.Button(controls, text="PLOT", command=lambda: plot(True), bg=c["button"], fg=c["accent"], relief="flat").pack(side="left", padx=8)
+        win.after(150, lambda: plot(False))
 
 
 class GraphEvaluator:
