@@ -34,7 +34,9 @@
 
 ## Screenshot
 
-*Application screenshot coming soon.*
+<p align="center">
+  <img src="voltex-v2.3.png" alt="VOLTEX ULTIMATE V2.3 Calculator Screenshot" width="700">
+</p>
 
 ## Requirements
 
@@ -80,6 +82,7 @@ sudo apt install python3-tk
 VOLTEX-ULTIMATE/
 ├── README.md
 ├── LICENSE
+├── voltex-v2.3.png
 ├── voltex_calculator.py
 ├── voltex_calculator_v2.0.py
 ├── voltex_calculator_v2.1.py
